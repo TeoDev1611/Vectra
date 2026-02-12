@@ -1,0 +1,129 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- PAQUETES DE IDIOMA Y FORMATO ---
+\usepackage[utf8]{inputenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{bm}
+
+% --- CONFIGURACIÓN DE COLORES Y ESTILO ---
+\definecolor{darkblue}{RGB}{0, 51, 102}
+\definecolor{techblue}{RGB}{0, 102, 204}
+
+\geometry{left=2.5cm,right=2.5cm,top=3cm,bottom=3cm}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    filecolor=magenta,      
+    urlcolor=techblue,
+    citecolor=darkblue,
+}
+
+\titleformat{\section}{\color{darkblue}\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\color{techblue}\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+% --- INFORMACIÓN DEL DOCUMENTO ---
+\title{
+    \vspace{-2cm}
+    \includegraphics[width=0.3\textwidth]{https://upload.wikimedia.org/wikipedia/commons/5/51/Aragon_Logotipo.png}\\[1cm]
+    \textbf{\Huge VECTRA:}\\
+    \large Ingeniería de Visión Artificial, Álgebra Lineal y Emprendimiento Tecnológico\\
+    \vspace{0.5cm}
+    \hr
+}
+\author{
+    \textbf{Facultad de Ingeniería}\\
+    Departamento de Ingeniería Mecánica\\
+    \textit{Asignatura: Álgebra Lineal Aplicada}
+}
+\date{\today}
+
+\newcommand{\hr}{\noindent\rule{\textwidth}{1pt}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+El presente ensayo expone de manera exhaustiva el desarrollo de \textbf{VECTRA} (\textit{Virtual Engineering Control \& Tracking Assistant}), un software de control gestual. Se profundiza en la aplicación práctica del álgebra lineal como eje transversal en la ingeniería moderna, utilizando estructuras de \textbf{espacios y subespacios vectoriales}, \textbf{matrices de transformación}, \textbf{determinantes} para análisis geométrico y \textbf{operaciones lineales} complejas. El proyecto se analiza no solo como una herramienta técnica, sino como una innovación en el marco de la Industria 4.0.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introducción}
+La interacción humano-computadora (HCI) ha evolucionado desde interfaces mecánicas hacia sistemas biométricos. VECTRA surge como una respuesta de ingeniería que utiliza la visión artificial y un sólido marco matemático para transformar una matriz de píxeles en un sistema de control dinámico. La premisa fundamental es que cualquier gesto físico puede ser modelado como una serie de vectores en $\mathbb{R}^3$ y proyectado mediante transformaciones lineales hacia una interfaz en $\mathbb{R}^2$.
+
+\section{Marco Teórico: Modelado Matemático con Álgebra Lineal}
+
+\subsection{Espacios Vectoriales y Subespacios de la Mano}
+El sistema identifica 21 puntos clave (landmarks) representados por vectores $\mathbf{v}_i \in V$, donde $V = \mathbb{R}^3$ es el espacio vectorial euclídeo. Podemos definir un \textbf{subespacio vectorial} $W \subseteq \mathbb{R}^3$ que represente el plano de la palma, generado por la combinación lineal de los vectores que van desde la muñeca ($L_0$) hacia los nudillos base ($L_5$ y $L_{17}$):
+\begin{equation}
+W = \text{gen}\{ \vec{L_5 - L_0}, \vec{L_{17} - L_0} \}
+\end{equation}
+Este subespacio de dimensión 2 nos permite establecer un sistema de referencia local, facilitando operaciones de normalización independientemente de la posición de la mano en el espacio.
+
+\subsection{Transformaciones Lineales y Matrices en Coordenadas Homogéneas}
+La transición de la posición detectada por la cámara ($x, y$) a la posición en pantalla ($x', y'$) se modela como una transformación lineal compuesta. Para integrar la \textbf{traslación} (que no es lineal en $\mathbb{R}^2$) con el \textbf{escalamiento}, utilizamos coordenadas homogéneas y matrices de transformación $M \in \mathbb{R}^{3 \times 3}$:
+\begin{equation}
+\begin{bmatrix} x' \\ y' \\ 1 \end{bmatrix} = 
+\underbrace{\begin{bmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y \\ 0 & 0 & 1 \end{bmatrix}}_{\mathbf{T}}
+\underbrace{\begin{bmatrix} s_x & 0 & 0 \\ 0 & s_y & 0 \\ 0 & 0 & 1 \end{bmatrix}}_{\mathbf{S}}
+\begin{bmatrix} x \\ y \\ 1 \end{bmatrix}
+\end{equation}
+Donde la matriz resultante $A = \mathbf{T}\mathbf{S}$ representa la operación combinada. La linealidad se mantiene en el espacio proyectivo, permitiendo procesar miles de puntos por segundo mediante multiplicación matricial optimizada.
+
+\subsection{Análisis Geométrico mediante Determinantes}
+Los \textbf{determinantes} son fundamentales para la detección de gestos como el "pellizco" (clic). Definimos una matriz $D$ a partir de los vectores que conectan el pulgar e índice. El área del triángulo formado por los puntos $P_1$ (pulgar), $P_2$ (índice) y $P_3$ (palma) se obtiene como:
+\begin{equation}
+\text{Área} = \frac{1}{2} \left| \det \begin{bmatrix} x_1 - x_3 & x_2 - x_3 \\ y_1 - y_3 & y_2 - y_3 \end{bmatrix} \right|
+\end{equation}
+Cuando el determinante tiende a cero, los vectores son \textbf{linealmente dependientes}, indicando que el gesto se ha cerrado. Asimismo, el signo del determinante de una matriz $3 \times 3$ formada por tres vectores de la mano permite determinar la orientación (derecha/izquierda) mediante la regla de la mano derecha.
+
+\subsection{Cambio de Base y Ortogonalización}
+Para que el software sea robusto, se realiza un \textbf{cambio de base} de la base canónica de la cámara $C$ a una base ortonormal $B$ alineada con la mano. Usando el proceso de Gram-Schmidt sobre los vectores de la palma, construimos una matriz de transición $P_{C \leftarrow B}$:
+\begin{equation}
+[\mathbf{x}]_C = P_{C \leftarrow B} [\mathbf{x}]_B
+\end{equation}
+Esto asegura que un movimiento "hacia arriba" relativo a la palma se traduzca siempre en el mismo comando, sin importar la rotación del brazo del usuario.
+
+\section{Aplicación en Ingeniería Mecánica}
+
+\subsection{Matrices de Rotación en Entornos CAD}
+En la manipulación de piezas mecánicas en 3D, VECTRA aplica matrices de rotación $R \in SO(3)$. Una rotación de ángulo $\theta$ sobre el eje normal a la palma se calcula como:
+\begin{equation}
+R(\theta) = \begin{bmatrix} \cos \theta & -\sin \theta & 0 \\ \sin \theta & \cos \theta & 0 \\ 0 & 0 & 1 \end{bmatrix}
+\end{equation}
+Esta operación permite a los ingenieros inspeccionar ensamblajes complejos sin contacto físico, preservando la limpieza en talleres o laboratorios.
+
+\subsection{Sistemas de Ecuaciones para Selección de Componentes}
+La selección de una pieza específica en un entorno virtual requiere resolver la intersección de una recta (el rayo del dedo) con un plano (la cara de la pieza). Esto se traduce en resolver un sistema de ecuaciones lineales de la forma $\mathbf{A}\mathbf{x} = \mathbf{b}$, donde $\mathbf{A}$ contiene los vectores directores del plano y el rayo.
+
+\section{Emprendimiento y Viabilidad Tecnológica}
+
+\subsection{Propuesta de Valor}
+VECTRA transforma un problema de hardware (necesidad de sensores caros) en un problema de \textbf{álgebra lineal computacional}. Al eliminar la dependencia de dispositivos físicos, el costo marginal de distribución es nulo, permitiendo un modelo de negocio SaaS (Software as a Service) altamente escalable.
+
+\section{Conclusiones}
+VECTRA demuestra que conceptos abstractos como subespacios vectoriales, independencia lineal y transformaciones matriciales son las herramientas fundamentales de la ingeniería moderna. La capacidad de interpretar el mundo físico a través de estructuras algebraicas permite crear interfaces más naturales, eficientes y económicamente viables.
+
+\section{Referencias Bibliográficas}
+\begin{enumerate}
+    \item Lay, D. C. (2012). \textit{Álgebra lineal y sus aplicaciones}. Pearson Educación.
+    \item Strang, G. (2016). \textit{Introduction to Linear Algebra}. Wellesley-Cambridge Press.
+    \item MediaPipe Team. (2020). \textit{On-device Real-time Hand Tracking}. Google AI.
+\end{enumerate}
+
+\end{document}
